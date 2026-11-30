@@ -6,4 +6,4 @@ if [[ ! ${ASDF_INSTALL_PATH:?} =~ ^/[a-zA-Z0-9_./+-]+$ ]]; then
     echo 'asdf-nvimpager: the upstream makefile requires a simple absolute install path (no spaces or shell metacharacters).' >&2
     exit 1
 fi
-exec make -C "${ASDF_DOWNLOAD_PATH:?}" "PREFIX=$ASDF_INSTALL_PATH" DESTDIR= "VERSION=${ASDF_INSTALL_VERSION:?}" install-no-man
+exec make -s -C "${ASDF_DOWNLOAD_PATH:?}" "PREFIX=$ASDF_INSTALL_PATH" DESTDIR= "VERSION=${ASDF_INSTALL_VERSION:?}" install-no-man
