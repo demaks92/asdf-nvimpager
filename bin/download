@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source "$(dirname "$0")/../lib/releases.bash"
+version=${ASDF_INSTALL_VERSION:?}
+if [[ ${ASDF_INSTALL_TYPE:?} != version || ! $version =~ ^([0-9]+)\.([0-9]+)(\.[0-9]+)?$ ]]; then
+    echo 'asdf-nvimpager: expected a numbered release, not a Git ref.' >&2
+    exit 1
+fi
+if (( 10#${BASH_REMATCH[1]} == 0 && 10#${BASH_REMATCH[2]} < minimum_minor )); then
+    echo "asdf-nvimpager: releases before 0.$minimum_minor.0 lack install-no-man." >&2
+    exit 1
+fi
+git clone --quiet --depth 1 --branch "v$version" "$repository" "${ASDF_DOWNLOAD_PATH:?}"

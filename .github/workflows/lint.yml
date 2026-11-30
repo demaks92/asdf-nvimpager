@@ -1,0 +1,21 @@
+name: Shell checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check hook permissions and Bash syntax
+        run: |
+          for hook in bin/*; do test -x "$hook"; done
+          for file in bin/* lib/*.bash; do bash -n "$file"; done
+      - name: Run ShellCheck on hooks and sourced library
+        run: shellcheck -x -P SCRIPTDIR bin/*

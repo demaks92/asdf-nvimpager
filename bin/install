@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Upstream interpolates PREFIX unquoted into shell recipes and a sed command.
+if [[ ! ${ASDF_INSTALL_PATH:?} =~ ^/[a-zA-Z0-9_./+-]+$ ]]; then
+    echo 'asdf-nvimpager: the upstream makefile requires a simple absolute install path (no spaces or shell metacharacters).' >&2
+    exit 1
+fi
+exec make -C "${ASDF_DOWNLOAD_PATH:?}" "PREFIX=$ASDF_INSTALL_PATH" DESTDIR= "VERSION=${ASDF_INSTALL_VERSION:?}" install-no-man

@@ -1,0 +1,43 @@
+name: Plugin tests
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: nvimpager ${{ matrix.version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+        version: ['0.12.0', latest]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: asdf-vm/actions/setup@b7bcd026f18772e44fe1026d729e1611cc435d47 # v4.0.1
+        with:
+          asdf_version: v0.20.0
+      - name: Install Neovim on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y neovim
+      - name: Install Neovim on macOS
+        if: runner.os == 'macOS'
+        run: command -v nvim || brew install neovim
+      - name: Install from the checked-out plugin and render text
+        shell: bash
+        env:
+          REQUESTED_VERSION: ${{ matrix.version }}
+        run: |
+          asdf plugin add nvimpager "file://$GITHUB_WORKSPACE"
+          version=$REQUESTED_VERSION
+          if [[ $version == latest ]]; then version=$(asdf latest nvimpager); fi
+          asdf install nvimpager "$REQUESTED_VERSION"
+          export ASDF_NVIMPAGER_VERSION="$version"
+          [[ $(asdf exec nvimpager -v) == "nvimpager $version" ]]
+          printf 'pager smoke\n' | asdf exec nvimpager -c > "$RUNNER_TEMP/rendered"
+          grep -Fq 'pager smoke' "$RUNNER_TEMP/rendered"
